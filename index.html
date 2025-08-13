@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ESII Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Plataforma de gestión académica para estudiantes ESII">
+    <meta name="theme-color" content="#667eea">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="ESII Platform">
+</head>
+<body>
+    <div id="auth" class="auth-container">
+        <div class="auth-box">
+            <h1>🎓 ESII</h1>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="showLogin()">Login</button>
+                <button class="tab" onclick="showRegister()">Registro</button>
+            </div>
+
+            <form id="loginForm">
+                <input type="email" id="loginEmail" placeholder="Email" required autocomplete="email">
+                <input type="password" id="loginPassword" placeholder="Contraseña" required autocomplete="current-password">
+                <button type="submit">Iniciar Sesión</button>
+            </form>
+
+            <form id="registerForm" class="hidden">
+                <input type="text" id="regName" placeholder="Nombre completo" required autocomplete="name">
+                <input type="text" id="regStudentId" placeholder="ID Estudiante" required>
+                <input type="email" id="regEmail" placeholder="Email" required autocomplete="email">
+                <input type="password" id="regPassword" placeholder="Contraseña" required autocomplete="new-password">
+                <button type="submit">Registrarse</button>
+            </form>
+        </div>
+    </div>
+    <div id="dashboard" class="dashboard hidden">
+        <header>
+            <h1>🎓 ESII</h1>
+            <div class="user-info">
+                <span id="userName"></span>
+                <button onclick="logout()" aria-label="Cerrar sesión">Salir</button>
+            </div>
+        </header>
+
+        <nav class="tabs" role="tablist">
+            <button class="tab active" onclick="showTab('tasks')" role="tab" aria-selected="true">
+                📝 Tareas
+            </button>
+            <button class="tab" onclick="showTab('schedules')" role="tab" aria-selected="false">
+                📅 Horarios
+            </button>
+            <button class="tab" onclick="showTab('reminders')" role="tab" aria-selected="false">
+                🔔 Recordatorios
+            </button>
+            <button class="tab" onclick="showTab('completed')" role="tab" aria-selected="false">
+                ✅ Completadas
+            </button>
+        </nav>
+
+        <main>
+            <div id="tasksTab" class="tab-content" role="tabpanel">
+                <div class="tab-header">
+                    <h2>Gestión de Tareas</h2>
+                    <button onclick="showModal('task')" aria-label="Crear nueva tarea">
+                        ➕ Nueva Tarea
+                    </button>
+                </div>
+                <div class="search-container" style="margin-bottom: 20px;">
+                    <input type="text" id="taskSearch" placeholder="🔍 Buscar tareas por título" 
+                           style="width: 100%; padding: 12px; border: 2px solid #007bff; border-radius: 8px; font-size: 16px;"
+                           oninput="filterTasks()">
+                </div>
+                <div id="tasksList"></div>
+            </div>
+            <div id="schedulesTab" class="tab-content hidden" role="tabpanel">
+                <div class="tab-header">
+                    <h2>Gestión de Horarios</h2>
+                    <button onclick="showModal('schedule')" aria-label="Crear nuevo horario">
+                        ➕ Nuevo Horario
+                    </button>
+                </div>
+                <div class="search-container" style="margin-bottom: 20px;">
+                    <input type="text" id="scheduleSearch" placeholder="🔍 Buscar horarios por título" 
+                           style="width: 100%; padding: 12px; border: 2px solid #17a2b8; border-radius: 8px; font-size: 16px;"
+                           oninput="filterSchedules()">
+                </div>
+                <div id="schedulesList"></div>
+            </div>
+            <div id="remindersTab" class="tab-content hidden" role="tabpanel">
+                <div class="tab-header">
+                    <h2>Gestión de Recordatorios</h2>
+                    <button onclick="showModal('reminder')" aria-label="Crear nuevo recordatorio">
+                        ➕ Nuevo Recordatorio
+                    </button>
+                </div>
+                <div class="search-container" style="margin-bottom: 20px;">
+                    <input type="text" id="reminderSearch" placeholder="🔍 Buscar recordatorios por título" 
+                           style="width: 100%; padding: 12px; border: 2px solid #fd7e14; border-radius: 8px; font-size: 16px;"
+                           oninput="filterReminders()">
+                </div>
+                <div id="remindersList"></div>
+            </div>
+            <div id="completedTab" class="tab-content hidden" role="tabpanel">
+                <div class="tab-header">
+                    <h2>Actividades Completadas</h2>
+                </div>
+                <div id="completedList"></div>
+            </div>
+        </main>
+    </div>
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <h3 id="modalTitle"></h3>
+            <form id="modalForm">
+                <input type="text" id="title" placeholder="Título" required>
+                <textarea id="description" placeholder="Descripción (opcional)" rows="3"></textarea>
+                
+                <div id="taskFields" class="hidden">
+                    <select id="priority" aria-label="Prioridad de la tarea">
+                        <option value="low">🟢 Prioridad Baja</option>
+                        <option value="medium" selected>🟡 Prioridad Media</option>
+                        <option value="high">🔴 Prioridad Alta</option>
+                    </select>
+                    <input type="date" id="dueDate" aria-label="Fecha límite">
+                </div>
+
+                <div id="scheduleFields" class="hidden">
+                    <input type="text" id="subject" placeholder="Materia">
+                    <select id="day" aria-label="Día de la semana">
+                        <option value="">Seleccionar día</option>
+                        <option value="Lunes">Lunes</option>
+                        <option value="Martes">Martes</option>
+                        <option value="Miércoles">Miércoles</option>
+                        <option value="Jueves">Jueves</option>
+                        <option value="Viernes">Viernes</option>
+                        <option value="Sábado">Sábado</option>
+                        <option value="Domingo">Domingo</option>
+                    </select>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="time" id="startTime" aria-label="Hora de inicio" style="flex: 1;">
+                        <input type="time" id="endTime" aria-label="Hora de fin" style="flex: 1;">
+                    </div>
+                </div>
+
+                <div id="reminderFields" class="hidden">
+                    <select id="reminderType" aria-label="Tipo de recordatorio">
+                        <option value="exam">📝 Examen</option>
+                        <option value="assignment">📚 Tarea</option>
+                        <option value="meeting">👥 Reunión</option>
+                        <option value="other">📌 Otro</option>
+                    </select>
+                    <input type="datetime-local" id="dateTime" aria-label="Fecha y hora">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal()">Cancelar</button>
+                    <button type="submit">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+
